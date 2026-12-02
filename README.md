@@ -45,7 +45,7 @@ Developer mode keeps **one** sideloaded channel at a time; installing another re
 
 The menu has: Channel guide, Info banner, Last channel, favorites, On Demand (with search), Sleep timer, Hide/show channels, Parental lock, "Wrong show here (hide it)", Weather ZIP, Phone remote, and About.
 
-**Phone remote:** open the menu, choose **Phone remote**, and open the address it shows (like `http://192.168.1.50:8765`) on your phone. It works only on your home Wi-Fi, has no password, and only while the app is open. Anyone on your network who knows the address could use it. For a scannable QR code, see "Build your own" below.
+**Phone remote:** open the menu, choose **Phone remote**, and open the address it shows (like `http://192.168.1.50:8765`) on your phone. It works only on your home Wi-Fi, has no password, and only while the app is open. Anyone on your network who knows the address could use it. The screen also shows a QR code: scan it with your phone camera.
 
 ## How it works
 
@@ -64,15 +64,12 @@ Your settings (favorites, PIN, ZIP, etc.) are stored only on your Roku. The Roku
 
 ## Build your own
 
-The `channel/` folder is the unpacked channel. `tools/package.py` zips it, and can add a QR code for your Roku's address or upload it for you:
+The `channel/` folder is the unpacked channel. `tools/package.py` zips it, or uploads it to your Roku for you:
 
 ```
 python tools/package.py                                   # ArchiveTV-Roku.zip
-python tools/package.py --qr-ip 192.168.1.50              # also a QR code for the phone remote (pip install segno)
 python tools/package.py --install 192.168.1.50 --password YOURPASSWORD
 ```
-
-Give your Roku a fixed address (a DHCP reservation in your router) so the QR code stays valid.
 
 ## Credits and licenses
 

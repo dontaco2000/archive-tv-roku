@@ -1694,16 +1694,28 @@ sub drawQr()
     url = "http://" + ip + ":8765"
     m.menu.appendChild(mkRect(300, 100, 680, 520, "0x0A0A3AF0"))
     m.menu.appendChild(mkLabel(330, 112, 620, 50, "PHONE REMOTE", "0xFFD400FF"))
-    baked = ReadAsciiFile("pkg:/data/qr_ip.txt").trim()
-    if ip <> "" and ip = baked then
+    q = invalid
+    if ip <> "" then q = qrMatrix(url)
+    if q <> invalid then
+        sc = 297 \ (q.n + 8)
         m.menu.appendChild(mkRect(330, 180, 303, 303, "0xFFFFFFFF"))
-        p = CreateObject("roSGNode", "Poster")
-        p.uri = "pkg:/images/qr.png"
-        p.translation = [333, 183]
-        p.width = 297
-        p.height = 297
-        p.loadDisplayMode = "scaleToFit"
-        m.menu.appendChild(p)
+        ox = 330 + (303 - q.n * sc) \ 2
+        oy = 180 + (303 - q.n * sc) \ 2
+        for r = 0 to q.n - 1
+            c = 0
+            while c < q.n
+                if q.m[r * q.n + c] = 1 then
+                    e = c
+                    while e + 1 < q.n and q.m[r * q.n + e + 1] = 1
+                        e = e + 1
+                    end while
+                    m.menu.appendChild(mkRect(ox + c * sc, oy + r * sc, (e - c + 1) * sc, sc, "0x000000FF"))
+                    c = e + 1
+                else
+                    c = c + 1
+                end if
+            end while
+        end for
         m.menu.appendChild(mkLabel(660, 190, 300, 40, "Scan with your", "0xFFFFFFFF"))
         m.menu.appendChild(mkLabel(660, 232, 300, 40, "phone camera.", "0xFFFFFFFF"))
         m.menu.appendChild(mkLabel(660, 330, 300, 40, url, "0xFFD400FF"))
@@ -1740,6 +1752,308 @@ sub drawAbout()
     m.menu.appendChild(l)
     m.menu.appendChild(mkLabel(330, 574, 620, 36, "BACK return", "0xB0B0D0FF"))
 end sub
+' ---------- QR code encoder (byte mode, error level M, versions 1-3 = up to 42 characters) ----------
+' qrMatrix(text) -> { n: size, m: flat array of 0/1 (row * n + column) }, or invalid when the text is too long.
+' Written for the phone-remote screen so the QR code is made on the Roku from its own address.
+
+function qrXor(a as integer, b as integer) as integer
+    return (a or b) - (a and b)
+end function
+
+sub qrPut(bits as object, v as integer, cnt as integer)
+    for i = cnt - 1 to 0 step -1
+        bits.Push((v >> i) and 1)
+    end for
+end sub
+
+function qrMatrix(text as string) as object
+    ba = CreateObject("roByteArray")
+    ba.FromAsciiString(text)
+    n = ba.Count()
+    dataCw = [16, 28, 44]
+    ecCw = [10, 16, 26]
+    caps = [14, 26, 42]
+    ver = 0
+    for i = 0 to 2
+        if ver = 0 and n <= caps[i] then ver = i + 1
+    end for
+    if ver = 0 then return invalid
+    nd = dataCw[ver - 1]
+    ne = ecCw[ver - 1]
+
+    ' data bits
+    bits = []
+    qrPut(bits, 4, 4)
+    qrPut(bits, n, 8)
+    for i = 0 to n - 1
+        qrPut(bits, ba[i], 8)
+    end for
+    total = nd * 8
+    t = 0
+    while bits.Count() < total and t < 4
+        bits.Push(0)
+        t = t + 1
+    end while
+    while bits.Count() mod 8 <> 0
+        bits.Push(0)
+    end while
+    cw = []
+    for i = 0 to bits.Count() \ 8 - 1
+        v = 0
+        for j = 0 to 7
+            v = (v << 1) or bits[i * 8 + j]
+        end for
+        cw.Push(v)
+    end for
+    pad = 236
+    while cw.Count() < nd
+        cw.Push(pad)
+        if pad = 236 then pad = 17 else pad = 236
+    end while
+
+    ' Reed-Solomon over GF(256)
+    ex = []
+    lg = []
+    for i = 0 to 255
+        lg.Push(0)
+    end for
+    x = 1
+    for i = 0 to 254
+        ex.Push(x)
+        lg[x] = i
+        x = x << 1
+        if x >= 256 then x = qrXor(x, 285)
+    end for
+    for i = 255 to 509
+        ex.Push(ex[i - 255])
+    end for
+    g = [1]
+    for i = 0 to ne - 1
+        ng = []
+        for j = 0 to g.Count()
+            ng.Push(0)
+        end for
+        for j = 0 to g.Count() - 1
+            ng[j] = qrXor(ng[j], g[j])
+            if g[j] <> 0 then ng[j + 1] = qrXor(ng[j + 1], ex[lg[g[j]] + i])
+        end for
+        g = ng
+    end for
+    msg = []
+    for i = 0 to nd - 1
+        msg.Push(cw[i])
+    end for
+    for i = 1 to ne
+        msg.Push(0)
+    end for
+    for i = 0 to nd - 1
+        c = msg[i]
+        if c <> 0 then
+            for j = 0 to ne
+                if g[j] <> 0 then msg[i + j] = qrXor(msg[i + j], ex[lg[g[j]] + lg[c]])
+            end for
+        end if
+    end for
+    all = []
+    for i = 0 to nd - 1
+        all.Push(cw[i])
+    end for
+    for i = nd to nd + ne - 1
+        all.Push(msg[i])
+    end for
+    allBits = []
+    for i = 0 to all.Count() - 1
+        qrPut(allBits, all[i], 8)
+    end for
+
+    ' function patterns
+    s = 17 + 4 * ver
+    mx = []
+    fn = []
+    for i = 1 to s * s
+        mx.Push(0)
+        fn.Push(0)
+    end for
+    for k = 0 to 2
+        r0 = 0
+        c0 = 0
+        if k = 1 then c0 = s - 7
+        if k = 2 then r0 = s - 7
+        for dr = -1 to 7
+            for dc = -1 to 7
+                r = r0 + dr
+                c = c0 + dc
+                if r >= 0 and r < s and c >= 0 and c < s then
+                    v = 0
+                    if dr >= 0 and dr <= 6 and dc >= 0 and dc <= 6 then
+                        if dr = 0 or dr = 6 or dc = 0 or dc = 6 or (dr >= 2 and dr <= 4 and dc >= 2 and dc <= 4) then v = 1
+                    end if
+                    mx[r * s + c] = v
+                    fn[r * s + c] = 1
+                end if
+            end for
+        end for
+    end for
+    for i = 8 to s - 9
+        v = 1 - (i mod 2)
+        mx[6 * s + i] = v
+        fn[6 * s + i] = 1
+        mx[i * s + 6] = v
+        fn[i * s + 6] = 1
+    end for
+    if ver >= 2 then
+        for dr = -2 to 2
+            for dc = -2 to 2
+                v = 0
+                if Abs(dr) = 2 or Abs(dc) = 2 or (dr = 0 and dc = 0) then v = 1
+                mx[(s - 7 + dr) * s + s - 7 + dc] = v
+                fn[(s - 7 + dr) * s + s - 7 + dc] = 1
+            end for
+        end for
+    end if
+    for i = 0 to 8
+        fn[8 * s + i] = 1
+        fn[i * s + 8] = 1
+    end for
+    for i = 0 to 7
+        fn[8 * s + s - 1 - i] = 1
+        fn[(s - 1 - i) * s + 8] = 1
+    end for
+    mx[(s - 8) * s + 8] = 1
+    fn[(s - 8) * s + 8] = 1
+
+    ' data placement (zigzag from the bottom right)
+    idx = 0
+    up = true
+    c = s - 1
+    while c > 0
+        if c = 6 then c = 5
+        for k = 0 to s - 1
+            r = k
+            if up then r = s - 1 - k
+            for dc = 0 to 1
+                cc = c - dc
+                if fn[r * s + cc] = 0 then
+                    if idx < allBits.Count() then mx[r * s + cc] = allBits[idx]
+                    idx = idx + 1
+                end if
+            end for
+        end for
+        up = not up
+        c = c - 2
+    end while
+
+    ' pick the mask with the lowest penalty
+    best = invalid
+    bestP = 999999
+    for mk = 0 to 7
+        t = []
+        for i = 0 to s * s - 1
+            v = mx[i]
+            if fn[i] = 0 then
+                r = i \ s
+                cc = i mod s
+                hit = false
+                if mk = 0 then hit = ((r + cc) mod 2 = 0)
+                if mk = 1 then hit = (r mod 2 = 0)
+                if mk = 2 then hit = (cc mod 3 = 0)
+                if mk = 3 then hit = ((r + cc) mod 3 = 0)
+                if mk = 4 then hit = (((r \ 2) + (cc \ 3)) mod 2 = 0)
+                if mk = 5 then hit = (((r * cc) mod 2) + ((r * cc) mod 3) = 0)
+                if mk = 6 then hit = ((((r * cc) mod 2) + ((r * cc) mod 3)) mod 2 = 0)
+                if mk = 7 then hit = ((((r + cc) mod 2) + ((r * cc) mod 3)) mod 2 = 0)
+                if hit then v = 1 - v
+            end if
+            t.Push(v)
+        end for
+        qrFormat(t, s, mk)
+        p = qrPenalty(t, s)
+        if p < bestP then
+            bestP = p
+            best = t
+        end if
+    end for
+    return { n: s, m: best }
+end function
+
+sub qrFormat(t as object, s as integer, mk as integer)
+    d = mk << 10
+    for i = 14 to 10 step -1
+        if (d and (1 << i)) <> 0 then d = qrXor(d, 1335 << (i - 10))
+    end for
+    f = qrXor((mk << 10) or d, 21522)
+    for i = 0 to 14
+        b = (f >> i) and 1
+        ' first copy
+        if i <= 5 then
+            t[i * s + 8] = b
+        else if i = 6 then
+            t[7 * s + 8] = b
+        else if i = 7 then
+            t[8 * s + 8] = b
+        else if i = 8 then
+            t[8 * s + 7] = b
+        else
+            t[8 * s + 14 - i] = b
+        end if
+        ' second copy
+        if i < 8 then
+            t[8 * s + s - 1 - i] = b
+        else
+            t[(s - 15 + i) * s + 8] = b
+        end if
+    end for
+end sub
+
+function qrPenalty(t as object, s as integer) as integer
+    p = 0
+    dark = 0
+    for i = 0 to s * s - 1
+        dark = dark + t[i]
+    end for
+    for pass = 0 to 1
+        for a = 0 to s - 1
+            rl = 1
+            line = []
+            for b = 0 to s - 1
+                if pass = 0 then
+                    line.Push(t[a * s + b])
+                else
+                    line.Push(t[b * s + a])
+                end if
+            end for
+            for b = 1 to s - 1
+                if line[b] = line[b - 1] then
+                    rl = rl + 1
+                    if rl = 5 then
+                        p = p + 3
+                    else if rl > 5 then
+                        p = p + 1
+                    end if
+                else
+                    rl = 1
+                end if
+            end for
+            for b = 0 to s - 11
+                if line[b] = 1 and line[b + 1] = 0 and line[b + 2] = 1 and line[b + 3] = 1 and line[b + 4] = 1 and line[b + 5] = 0 and line[b + 6] = 1 then
+                    if line[b + 7] = 0 and line[b + 8] = 0 and line[b + 9] = 0 and line[b + 10] = 0 then p = p + 40
+                    if b >= 4 then
+                        if line[b - 1] = 0 and line[b - 2] = 0 and line[b - 3] = 0 and line[b - 4] = 0 then p = p + 40
+                    end if
+                end if
+            end for
+        end for
+    end for
+    for r = 0 to s - 2
+        for c = 0 to s - 2
+            v = t[r * s + c]
+            if v = t[r * s + c + 1] and v = t[(r + 1) * s + c] and v = t[(r + 1) * s + c + 1] then p = p + 3
+        end for
+    end for
+    k = (Abs(dark * 20 - s * s * 10) + s * s - 1) \ (s * s) - 1
+    if k > 0 then p = p + k * 10
+    return p
+end function
 ' ---------- banner ----------
 
 function clock(epoch as integer) as string
