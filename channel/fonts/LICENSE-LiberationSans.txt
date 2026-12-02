@@ -1,0 +1,2 @@
+Liberation Sans (metric-compatible with Arial), (c) Red Hat, Inc. / Google; licensed under the SIL Open Font License 1.1.
+Full text and source: https://github.com/liberationfonts/liberation-fonts and https://openfontlicense.org

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="RemoteServer" extends="Task">
+    <script type="text/brightscript" uri="pkg:/components/RemoteServer.brs" />
+    <interface>
+        <field id="cmd" type="string" alwaysNotify="true" />
+        <field id="info" type="string" value="{}" />
+        <field id="status" type="string" />
+    </interface>
+</component>

@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8" ?>
+<component name="MainScene" extends="Scene">
+    <script type="text/brightscript" uri="pkg:/components/MainScene.brs" />
+    <interface>
+        <field id="quit" type="boolean" alwaysNotify="true" />
+    </interface>
+    <children>
+        <Video id="video" enableUI="false" />
+
+        <Group id="standby" visible="true">
+            <Rectangle width="1280" height="720" color="0x0A0A3AFF" />
+            <Poster id="sbLogo" translation="[470,120]" width="340" height="255" loadDisplayMode="scaleToFit" />
+            <Label id="sbText" translation="[0,420]" width="1280" height="60" horizAlign="center" text="STAND BY..." color="0xFFFFFFFF" />
+            <Label id="sbSub" translation="[0,490]" width="1280" height="40" horizAlign="center" text="" color="0xB0B0D0FF" />
+        </Group>
+
+        <Group id="wx" visible="false" />
+        <Group id="banner" visible="false">
+            <Rectangle translation="[0,540]" width="1280" height="180" color="0x000000B0" />
+            <Poster id="bnLogo" translation="[40,556]" width="180" height="135" loadDisplayMode="scaleToFit" />
+            <Label id="bnCh" translation="[250,556]" width="980" height="40" color="0xFFD400FF" />
+            <Label id="bnTitle" translation="[250,598]" width="980" height="44" color="0xFFFFFFFF" />
+            <Label id="bnNext" translation="[250,650]" width="980" height="36" color="0xC0C0C0FF" />
+        </Group>
+
+        <Group id="guide" visible="false" />
+        <Group id="menu" visible="false" />
+
+        <Timer id="bannerTimer" duration="6" repeat="false" />
+        <Timer id="retryTimer" duration="8" repeat="false" />
+        <Timer id="tickTimer" duration="5" repeat="true" />
+        <Timer id="focusTimer" duration="1" repeat="true" />
+    </children>
+</component>
