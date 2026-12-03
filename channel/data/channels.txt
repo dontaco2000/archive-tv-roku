@@ -87,3 +87,4 @@
 89|Arcade|World & Lifestyle
 90|Notice|World & Lifestyle
 91|Telly|World & Lifestyle
+92|Tank TV|Comedy & Variety

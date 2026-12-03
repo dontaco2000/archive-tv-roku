@@ -1,6 +1,6 @@
 # Archive TV for Roku
 
-A retro "satellite TV" channel for Roku. It turns free video from the [Internet Archive](https://archive.org) into **89 live, clock-synced channels** (cartoons, old sitcoms, movies, game shows, news, music, sports, and more) with a channel guide, On Demand, a Cumulus weather channel, and a phone remote. No server, no account, no subscription: it runs entirely on the Roku.
+A retro "satellite TV" channel for Roku. It turns free video from the [Internet Archive](https://archive.org) into **90 live, clock-synced channels** (cartoons, old sitcoms, movies, game shows, news, music, sports, and more) with a channel guide, On Demand, a Cumulus weather channel, and a phone remote. No server, no account, no subscription: it runs entirely on the Roku.
 
 This is the Roku port of [Archive TV](https://github.com/dontaco2000/archive-tv) (Windows, Android TV / Fire TV, Linux).
 
@@ -8,7 +8,7 @@ This is the Roku port of [Archive TV](https://github.com/dontaco2000/archive-tv)
 
 ## What you get
 
-- 89 channels that "air" on the clock: tune in and you join whatever is playing right now, mid-show, like real TV.
+- 90 channels that "air" on the clock: tune in and you join whatever is playing right now, mid-show, like real TV.
 - A channel guide, favorites, hide/show channels, last channel, sleep timer, and parental lock (PIN).
 - **On Demand**: pick any channel and play a show from its start, or search by title (type with the on-screen keyboard or your phone).
 - **Cumulus**, a local weather channel (channel 51) with current conditions, hourly forecast, today, the extended forecast and weather alerts, over smooth-jazz music. It uses the same look as the Windows app.
