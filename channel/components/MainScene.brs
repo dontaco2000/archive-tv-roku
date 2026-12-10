@@ -28,6 +28,9 @@ sub init()
     m.gRows = []
     m.gNow = 0
     m.errors = 0
+    m.pendingTune = false
+    m.stuckId = ""
+    m.stuckCount = 0
     m.errId = ""
     m.bad = {}
     m.pools = {}
@@ -39,6 +42,8 @@ sub init()
     m.video.observeField("state", "onVideoState")
     m.top.findNode("bannerTimer").observeField("fire", "onBannerTimer")
     m.top.findNode("retryTimer").observeField("fire", "onRetry")
+    m.top.findNode("tuneTimer").observeField("fire", "onTuneTimer")
+    m.top.findNode("stuckTimer").observeField("fire", "onStuck")
     m.top.findNode("tickTimer").observeField("fire", "onTick")
     m.top.findNode("focusTimer").observeField("fire", "onFocusGuard")
     m.top.findNode("focusTimer").control = "start"
@@ -192,12 +197,41 @@ sub tuneIdx(i as integer)
     m.reg.Flush()
     m.top.findNode("bnLogo").uri = "pkg:/images/logos/" + ch.ch.toStr() + ".png"
     m.top.findNode("sbLogo").uri = "pkg:/images/logos/" + ch.ch.toStr() + ".png"
+    m.top.findNode("stuckTimer").control = "stop"
+    m.top.findNode("retryTimer").control = "stop"
     if ch.ch = 51 then
+        m.pendingTune = false
+        m.top.findNode("tuneTimer").control = "stop"
         wxStart()
         return
     end if
     wxStop()
     setStandby("STAND BY...", ch.ch.toStr() + "  " + ch.name)
+    ' flipping fast: stop what was loading and only start the channel you settle on (0.6 s after the last flip);
+    ' states from the stopped stream must not count against the new channel's file
+    m.pendingTune = true
+    m.video.control = "stop"
+    m.top.findNode("tuneTimer").control = "stop"
+    m.top.findNode("tuneTimer").control = "start"
+end sub
+
+sub onTuneTimer()
+    m.pendingTune = false
+    playNow()
+end sub
+
+' nothing started playing 20 s after play: ask again; a file that never starts three times in a row is marked bad
+sub onStuck()
+    if m.wxOn = true or m.pendingTune = true then return
+    id = ""
+    if m.cur <> invalid then id = m.cur.id
+    if id = m.stuckId then m.stuckCount = m.stuckCount + 1 else m.stuckCount = 1
+    m.stuckId = id
+    print "stuck on "; id; " x"; m.stuckCount
+    if m.stuckCount >= 3 and id <> "" then
+        m.bad[id] = true
+        m.stuckCount = 0
+    end if
     playNow()
 end sub
 
@@ -247,6 +281,8 @@ sub playNow()
     c.PlayStart = offset
     m.video.content = c
     m.video.control = "play"
+    m.top.findNode("stuckTimer").control = "stop"
+    m.top.findNode("stuckTimer").control = "start"
     print "play ch"; ch.ch; " "; m.cur.title; " offset="; offset
 end sub
 
@@ -265,8 +301,11 @@ sub onVideoState()
     s = m.video.state
     print "video state: "; s
     m.top.setFocus(true)
+    if m.pendingTune = true then return
     if s = "playing" then
         m.errors = 0
+        m.stuckCount = 0
+        m.top.findNode("stuckTimer").control = "stop"
         m.standby.visible = false
         m.top.setFocus(true)
         showBanner()

@@ -58,22 +58,23 @@
 59|OldNews|News & Docs
 60|Twang|Music
 61|Jukebox|Music
-62|VJ|Music
-63|Setlist|Music
-64|Boogie|Music
-65|Sockhop|Music
-66|Moshpit|Music
-67|Smoky|Music
-68|Champs|Sports
-69|Bowl|Sports
-70|Sideline|Sports
-71|Longshot|Sports
-72|Pickup|Sports
-73|Holler|Sports
-74|Ringside|Sports
-75|Suplex|Sports
-76|Leather|Sports
-77|Hooligan|Sports
+62|RTV|Music
+63|VJ|Music
+64|Setlist|Music
+65|Boogie|Music
+66|Sockhop|Music
+67|Moshpit|Music
+68|Smoky|Music
+69|Champs|Sports
+70|Bowl|Sports
+71|Sideline|Sports
+72|Longshot|Sports
+73|Pickup|Sports
+74|Holler|Sports
+75|Ringside|Sports
+76|Suplex|Sports
+77|Leather|Sports
+78|Hooligan|Sports
 79|Overseas|World & Lifestyle
 80|Maple|World & Lifestyle
 81|Worldview|World & Lifestyle

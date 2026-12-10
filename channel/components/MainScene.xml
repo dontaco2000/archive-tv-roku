@@ -28,6 +28,8 @@
 
         <Timer id="bannerTimer" duration="6" repeat="false" />
         <Timer id="retryTimer" duration="8" repeat="false" />
+        <Timer id="tuneTimer" duration="0.6" repeat="false" />
+        <Timer id="stuckTimer" duration="20" repeat="false" />
         <Timer id="tickTimer" duration="5" repeat="true" />
         <Timer id="focusTimer" duration="1" repeat="true" />
     </children>
