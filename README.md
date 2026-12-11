@@ -6,6 +6,10 @@ This is the Roku port of [Archive TV](https://github.com/dontaco2000/archive-tv)
 
 > **Disclaimer.** Archive TV is an unofficial, independent, free project. **All video and audio comes from the Internet Archive (archive.org) and its uploaders.** Archive TV only lists and plays it; nothing is hosted or stored by this project. It is **not affiliated with or endorsed by the Internet Archive**, and **we are not responsible for the content**. Some channels (for example stand-up comedy and horror) can include **mature content**. Use **Parental lock** in the menu to lock channels behind a PIN. Roku is a trademark of Roku, Inc.; this project is not affiliated with Roku.
 
+## Video walkthrough
+
+https://github.com/user-attachments/assets/e9092cdf-366e-4ce2-9f79-96ee7e96dcd6
+
 ## What you get
 
 - 90 channels that "air" on the clock: tune in and you join whatever is playing right now, mid-show, like real TV.
